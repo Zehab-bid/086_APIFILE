@@ -89,31 +89,31 @@ async function update(req, res) {
 
     if (genre_ids) {
       const parsedGenres = Array.isArray(genre_ids) ? genre_ids : JSON.parse(genre_ids);
-      const genres = await db.genre.findAll({
+      const genres = await Genre.findAll({
         where: {
           id: parsedGenres
         }
       });
-      await komik.setGenres(genres);
+      await komik.setGenre(genres);
     }
 
-    const result = await db.Komik.findByPk(komik.id, {
+    const result = await Komik.findByPk(komik.id, {
       include: [
         {
-          model: penulis,
-          as: 'penulis',
-          attributes: ['id', 'nama', 'email']
+          model: Penulis,
+          as: "penulis",
+          attributes: ["id", "nama", "email"]
         },
         {
-          model: genre,
-          as: 'genres',
+          model: Genre,
+          as: "genre",
           through: { attributes: [] }
         }
       ]
     });
 
     return res.status(200).json({
-      message: 'Komik berhasil diperbarui.',
+      message: "Komik berhasil diperbarui.",
       data: result
     });
   } catch (error) {
