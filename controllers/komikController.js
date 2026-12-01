@@ -89,4 +89,55 @@ async function update(req, res) {
 
     if (genre_ids) {
       const parsedGenres = Array.isArray(genre_ids) ? genre_ids : JSON.parse(genre_ids);
-      const genres = await Genre.findAll({ where: { id: parsedGenres } });
+      const genres = await db.genre.findAll({
+        where: {
+          id: parsedGenres
+        }
+      });
+      await komik.setGenres(genres);
+    }
+
+    const result = await db.Komik.findByPk(komik.id, {
+      include: [
+        {
+          model: penulis,
+          as: 'penulis',
+          attributes: ['id', 'nama', 'email']
+        },
+        {
+          model: genre,
+          as: 'genres',
+          through: { attributes: [] }
+        }
+      ]
+    });
+
+    return res.status(200).json({
+      message: 'Komik berhasil diperbarui.',
+      data: result
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
+async function remove(req, res) {
+  try {
+    const { id } = req.params;
+    const komik = await Komik.findByPk(id);
+    if (!komik) {
+      return res.status(404).json({ message: "Komik tidak ditemukan." });
+    }
+    await komik.destroy();
+    return res.status(200).json({ message: "Komik berhasil dihapus." });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
+module.exports = {
+  getAll,
+  create,
+  update,
+  remove
+};
